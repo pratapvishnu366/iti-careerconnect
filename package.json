@@ -1,0 +1,24 @@
+{
+  "name": "iti-apprenticeship-job-portal",
+  "version": "1.0.0",
+  "description": "ITI Apprenticeship & Trade Job Matching Portal (ITI CareerConnect)",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "seed": "npm run seed --prefix backend",
+    "test": "node backend/scripts/testWorkflows.js",
+    "backend": "npm start --prefix backend",
+    "frontend": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend"
+  },
+  "keywords": [
+    "iti",
+    "apprenticeship",
+    "vocational",
+    "jobs",
+    "react",
+    "nodejs",
+    "mongodb"
+  ],
+  "author": "ITI CareerConnect Engineering Team",
+  "license": "ISC"
+}
