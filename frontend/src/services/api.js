@@ -1,7 +1,15 @@
 import axios from 'axios';
 
+const resolveApiBaseUrl = () => {
+  const rawUrl = (import.meta.env.VITE_API_URL || '').trim();
+  if (!rawUrl) return '/api';
+  const cleaned = rawUrl.replace(/\/+$/, '');
+  return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`;
+};
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: resolveApiBaseUrl(),
+  timeout: 45000, // Accommodate Render free-tier cold starts
   headers: {
     'Content-Type': 'application/json',
   },

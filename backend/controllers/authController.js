@@ -221,7 +221,7 @@ const login = async (req, res, next) => {
     }
 
     // Find user with password selected
-    const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+    const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+password');
     if (!user) {
       return res.status(401).json({
         success: false,

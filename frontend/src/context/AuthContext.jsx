@@ -40,10 +40,35 @@ export const AuthProvider = ({ children }) => {
     fetchCurrentUser();
   }, [token]);
 
+  const formatAuthError = (err, fallbackMessage) => {
+    if (err.response?.data?.message) {
+      return err.response.data.message;
+    }
+    if (err.code === 'ECONNABORTED') {
+      return 'Request timed out while waiting for the backend server. Please try again in a few seconds.';
+    }
+    if (!err.response) {
+      return 'Unable to connect to the server. Please verify the API URL or try again shortly while the backend wakes up.';
+    }
+    if (err.response.status === 404 || err.response.status === 405) {
+      return 'API endpoint not found. Please check the frontend VITE_API_URL configuration.';
+    }
+    if (err.response.status >= 500) {
+      return 'Server is temporarily unavailable or waking up. Please try again shortly.';
+    }
+    return fallbackMessage;
+  };
+
   // Login handler
   const login = async (email, password) => {
     try {
       const res = await api.post('/auth/login', { email, password });
+      if (typeof res.data !== 'object' || res.data === null) {
+        return {
+          success: false,
+          message: 'Unexpected response from server. Please check the frontend VITE_API_URL configuration.',
+        };
+      }
       if (res.data.success) {
         localStorage.setItem('careerconnect_token', res.data.token);
         setToken(res.data.token);
@@ -53,8 +78,10 @@ export const AuthProvider = ({ children }) => {
       }
       return { success: false, message: res.data.message || 'Login failed' };
     } catch (err) {
-      const message = err.response?.data?.message || 'Login failed. Please check your credentials.';
-      return { success: false, message };
+      return {
+        success: false,
+        message: formatAuthError(err, 'Login failed. Please check your credentials.'),
+      };
     }
   };
 
@@ -62,6 +89,12 @@ export const AuthProvider = ({ children }) => {
   const registerStudent = async (formData) => {
     try {
       const res = await api.post('/auth/register-student', formData);
+      if (typeof res.data !== 'object' || res.data === null) {
+        return {
+          success: false,
+          message: 'Unexpected response from server. Please check the frontend VITE_API_URL configuration.',
+        };
+      }
       if (res.data.success) {
         localStorage.setItem('careerconnect_token', res.data.token);
         setToken(res.data.token);
@@ -71,8 +104,10 @@ export const AuthProvider = ({ children }) => {
       }
       return { success: false, message: res.data.message || 'Registration failed' };
     } catch (err) {
-      const message = err.response?.data?.message || 'Registration failed. Please check the form fields.';
-      return { success: false, message };
+      return {
+        success: false,
+        message: formatAuthError(err, 'Registration failed. Please check the form fields.'),
+      };
     }
   };
 
@@ -80,6 +115,12 @@ export const AuthProvider = ({ children }) => {
   const registerEmployer = async (formData) => {
     try {
       const res = await api.post('/auth/register-employer', formData);
+      if (typeof res.data !== 'object' || res.data === null) {
+        return {
+          success: false,
+          message: 'Unexpected response from server. Please check the frontend VITE_API_URL configuration.',
+        };
+      }
       if (res.data.success) {
         localStorage.setItem('careerconnect_token', res.data.token);
         setToken(res.data.token);
@@ -89,8 +130,10 @@ export const AuthProvider = ({ children }) => {
       }
       return { success: false, message: res.data.message || 'Registration failed' };
     } catch (err) {
-      const message = err.response?.data?.message || 'Registration failed. Please try again.';
-      return { success: false, message };
+      return {
+        success: false,
+        message: formatAuthError(err, 'Registration failed. Please try again.'),
+      };
     }
   };
 

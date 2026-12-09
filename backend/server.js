@@ -20,6 +20,9 @@ const notificationRoutes = require('./routes/notificationRoutes');
 
 const app = express();
 
+// Trust first reverse proxy (required on Render for express-rate-limit X-Forwarded-For handling)
+app.set('trust proxy', 1);
+
 // Security Middleware
 app.use(
   helmet({
